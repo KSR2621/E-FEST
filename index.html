@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Fest 2025 | JSPM NTC Success Squad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Sora', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            overflow-x: hidden; /* Prevent horizontal scroll from animations */
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(13, 17, 23, 0.4) 0%, rgba(13, 17, 23, 1) 70%);
+            z-index: 1;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.15);
+        }
+        .section-title {
+            position: relative;
+            display: inline-block;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        .btn-primary {
+            background: #0ea5e9;
+            color: #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+        }
+        .btn-primary:hover {
+            background-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(14, 165, 233, 0.6);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #0ea5e9;
+            border: 1px solid #0ea5e9;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(14, 165, 233, 0.1);
+            color: #38bdf8;
+        }
+        .btn-exclusive {
+            background: transparent;
+            color: #0ea5e9;
+            border: 2px solid #0ea5e9;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+        }
+        .btn-exclusive:hover {
+            background: rgba(14, 165, 233, 0.15);
+            box-shadow: 0 0 25px rgba(14, 165, 233, 0.6);
+            color: #38bdf8;
+            transform: translateY(-2px);
+        }
+        .sponsor-card-highlight {
+            border: 2px solid #0ea5e9;
+            box-shadow: 0 0 30px rgba(14, 165, 233, 0.3);
+        }
+        .neon-text {
+            color: #0ea5e9;
+            text-shadow: 0 0 5px rgba(14, 165, 233, 0.7), 0 0 10px rgba(14, 165, 233, 0.5);
+        }
+        
+        /* --- Scroll Animation --- */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Scrolled Header Style --- */
+        header.scrolled {
+            background-color: rgba(13, 17, 23, 0.85); /* More opaque */
+            border-bottom-color: rgba(56, 189, 248, 0.2);
+        }
+        /* --- Modal Styles --- */
+        #tnc-modal {
+            display: flex; /* Use flex for centering */
+        }
+        #tnc-modal.hidden {
+            display: none;
+        }
+        #close-modal-btn {
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Header -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center relative">
+            
+            <!-- Left Side: Event Name (Desktop) / Logo (Mobile) -->
+            <a href="#" class="text-2xl font-bold text-white flex-shrink-0 z-10">
+                <span class="hidden md:inline"><span class="neon-text">E</span>-FEST <span class="text-sm font-medium text-slate-400">2025</span></span>
+                 <!-- LOGO for Mobile -->
+                <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto md:hidden">
+            </a>
+
+            <!-- Center: Mobile Title (Absolutely Centered) -->
+            <div class="md:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                <a href="#" class="text-2xl font-bold text-white">
+                    <span class="neon-text">E</span>-FEST <span class="text-sm font-medium text-slate-400">2025</span>
+                </a>
+            </div>
+            
+            <!-- Center: Desktop Navigation -->
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#home" class="text-slate-300 hover:text-sky-400 transition font-medium">Home</a>
+                <a href="#about" class="text-slate-300 hover:text-sky-400 transition font-medium">About</a>
+                <a href="#events" class="text-slate-300 hover:text-sky-400 transition font-medium">Events</a>
+                <a href="#workshop" class="text-slate-300 hover:text-sky-400 transition font-medium">Workshop</a>
+                <a href="#sponsors" class="text-slate-300 hover:text-sky-400 transition font-medium">Sponsors</a>
+                <a href="#faq" class="text-slate-300 hover:text-sky-400 transition font-medium">FAQ</a>
+                <a href="#contact" class="text-slate-300 hover:text-sky-400 transition font-medium">Contact</a>
+            </div>
+            
+            <!-- Right Side: Logo (Desktop) -->
+            <div class="hidden md:flex items-center flex-shrink-0">
+                <a href="#">
+                    <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto">
+                </a>
+            </div>
+
+            <!-- Right Side: Mobile Menu Button -->
+            <div class="md:hidden z-10">
+                <button id="menu-btn" class="text-white focus:outline-none">
+                    <i class="ph ph-list text-3xl"></i>
+                </button>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/80 border-t border-slate-800">
+            <a href="#home" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Home</a>
+            <a href="#about" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">About</a>
+            <a href="#events" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Events</a>
+            <a href="#workshop" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Workshop</a>
+            <a href="#sponsors" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Sponsors</a>
+            <a href="#faq" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">FAQ</a>
+            <a href="#contact" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Contact</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section min-h-screen flex items-center justify-center text-center relative overflow-hidden">
+            <div class="container mx-auto px-6 z-10">
+                <p class="neon-text font-semibold mb-2 scroll-reveal">SUCCESS SQUAD, THE E-CELL OF JSPM NTC, PRESENTS</p>
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4 leading-tight scroll-reveal" style="text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);">E-FEST 2025</h1>
+                <p class="text-lg md:text-xl text-slate-300 max-w-3xl mx-auto mb-8 scroll-reveal">
+                    A 2-day tech extravaganza celebrating innovation, competition, and entrepreneurship.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mb-12 text-slate-200 scroll-reveal">
+                    <div class="flex items-center space-x-2">
+                        <i class="ph ph-calendar text-2xl neon-text"></i>
+                        <span class="font-medium">10th & 11th October 2025</span>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=JSPM+Narhe+Technical+Campus" target="_blank" class="flex items-center space-x-2 hover:text-sky-400 transition">
+                         <i class="ph ph-map-pin text-2xl neon-text"></i>
+                        <span class="font-medium">JSPM NTC, Pune</span>
+                    </a>
+                </div>
+
+                <!-- Countdown Timer -->
+                <div id="countdown" class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto mb-8 scroll-reveal">
+                    <div class="glass-card rounded-lg p-4">
+                        <p id="days" class="text-4xl font-bold text-sky-400">00</p>
+                        <p class="text-sm text-slate-400">Days</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <p id="hours" class="text-4xl font-bold text-sky-400">00</p>
+                        <p class="text-sm text-slate-400">Hours</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <p id="minutes" class="text-4xl font-bold text-sky-400">00</p>
+                        <p class="text-sm text-slate-400">Minutes</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <p id="seconds" class="text-4xl font-bold text-sky-400">00</p>
+                        <p class="text-sm text-slate-400">Seconds</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-8 scroll-reveal">About The Fest</h2>
+                <p class="text-lg text-slate-300 max-w-4xl mx-auto mb-10 scroll-reveal">E-Fest 2025 is the flagship event of Success Squad, designed to ignite the spirit of innovation and entrepreneurship among students. It's a two-day spectacle featuring intense competitions, expert-led workshops, and unparalleled networking opportunities, creating a vibrant platform for the next generation of tech leaders and innovators.</p>
+                
+                <!-- Brochure Download Button -->
+                <div class="mb-16 scroll-reveal">
+                    <a href="brochure.pdf" download="E-Fest_2025_Brochure.pdf" class="btn-secondary font-bold py-3 px-6 rounded-lg inline-flex items-center gap-2">
+                        <i class="ph ph-file-pdf text-xl"></i>
+                        Download Event Brochure
+                    </a>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12 items-center text-left">
+                    <div class="glass-card rounded-lg p-8 scroll-reveal">
+                        <h3 class="text-2xl font-bold text-sky-400 mb-4">JSPM Narhe Technical Campus (NTC)</h3>
+                        <p class="text-slate-300 leading-relaxed">
+                            JSPM NTC is a reputable private institution in Pune, offering top-tier programs in engineering, management, and computer science. Affiliated with Savitribai Phule Pune University and recognized by AICTE, it holds a NAAC 'A' grade and is NBA accredited. The campus fosters a vibrant learning environment with advanced labs and excellent facilities.
+                        </p>
+                    </div>
+                     <div class="glass-card rounded-lg p-8 scroll-reveal">
+                        <h3 class="text-2xl font-bold text-sky-400 mb-4">Success Squad, The E-Cell</h3>
+                        <p class="text-slate-300 leading-relaxed mb-4">
+                            Founded in 2024, Success Squad is the official Entrepreneurship Cell of JSPM NTC. Our core mission is to foster a vibrant startup ecosystem on campus, empowering students by turning innovative ideas into tangible business ventures. We provide a robust platform for mentorship and growth through workshops, speaker sessions, and competitions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events" class="py-24 bg-slate-900/50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-4 scroll-reveal">Day 1: The Arena</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mb-12 scroll-reveal">October 10th, 2025 - A day full of exciting challenges and competitions.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Hackathon -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-code text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">Hackathon</h3>
+                            <p class="text-slate-400 mb-4">A 6-hour coding marathon to build innovative solutions for real-world problems in teams of 4.</p>
+                            <p class="text-sky-400 font-semibold">Fee: ₹199</p>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdXahlo9Ycam_16M_oNG-v4mwJHQil7oPxDM5UPkKq78LKvEw/viewform?usp=dialog" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Register Now</a>
+                    </div>
+                    <!-- Gaming -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-game-controller text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">Gaming Tournament</h3>
+                            <p class="text-slate-400 mb-4">Showcase your gaming skills and strategy in popular games and compete to be the ultimate champion.</p>
+                            <p class="text-sky-400 font-semibold">Fee: ₹199</p>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeC8ybwl8qKyPcMV19iPbvu-E8sE9mlu14oIoqp1mxO_jECYQ/viewform?usp=dialog" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Register Now</a>
+                    </div>
+                    <!-- IPL Auction -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-gavel text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">IPL Auction</h3>
+                            <p class="text-slate-400 mb-4">Experience the thrill of bidding for your favorite cricket stars and build your dream team.</p>
+                             <p class="text-sky-400 font-semibold">Fee: ₹199</p>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdl7_pP9fyE9SlyMA78zAXp3Dk1Bn-ppYR1d-SMr3a-fAdiKQ/viewform?usp=dialog" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Register Now</a>
+                    </div>
+                    <!-- Quiz -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-question text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">Quiz</h3>
+                            <p class="text-slate-400 mb-4">Test your knowledge and general awareness on topics ranging from tech to entertainment.</p>
+                             <p class="text-sky-400 font-semibold">Fee: ₹50</p>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLScFaM1oGPdhtjX9j-mJzLl6YDMngOo6b2f87wt7ns4s2OjG9g/viewform?usp=header" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Register Now</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Day 2 Section -->
+        <section id="workshop" class="py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-4 scroll-reveal">Day 2: Innovator's Summit</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mb-12 scroll-reveal">October 11th, 2025 - A day of learning, pitching, and high-value networking.</p>
+                
+                <!-- Special Offer Note -->
+                <div class="max-w-3xl mx-auto mb-12 glass-card border-sky-500/50 p-4 rounded-lg scroll-reveal">
+                    <p class="text-lg">
+                        <span class="font-bold text-sky-400"><i class="ph ph-sparkle"></i> Special Offer:</span>
+                        <span class="text-slate-300"> Participate in the Illuminate Workshop and get a discount on one Day 1 team event! 
+                            <span class="text-xs text-slate-400 block sm:inline">(<a href="#" id="tnc-link" class="underline hover:text-sky-400">T&C Apply</a>)</span>
+                        </span>
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Illuminate Workshop -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-chalkboard-teacher text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">Illuminate Workshop</h3>
+                            <p class="text-slate-400 mb-4">An exclusive 6-8 hour session with esteemed speakers from IIT Bombay covering ideation, business models, and more.</p>
+                            <p class="text-sky-400 font-semibold">Fee: ₹699</p>
+                        </div>
+                        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                            <a href="https://success-squad-illuminate.netlify.app/register" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full text-sm">Register Now</a>
+                            <a href="https://success-squad-illuminate.netlify.app/" target="_blank" class="btn-secondary font-bold py-2 px-4 rounded-lg w-full text-sm">More Details</a>
+                        </div>
+                    </div>
+                    <!-- Pitch Competition -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-microphone-stage text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">2-Min Pitch Battle</h3>
+                            <p class="text-slate-400">A high-stakes competition where aspiring entrepreneurs have two minutes to pitch their groundbreaking ideas to a panel of judges.</p>
+                            <div class="mt-4">
+                                <p class="text-sky-400 font-semibold">Fee: ₹50</p>
+                                <p class="text-slate-400 text-xs">(Free for workshop attendees)</p>
+                            </div>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeEVdzY_nm26Ud1uo0eO8rx6ONlyKAtrUF8b4uYBpFqMi8qjg/viewform?usp=dialog" target="_blank" class="btn-primary font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Register Now</a>
+                    </div>
+                    <!-- E-Cell Meetup -->
+                    <div class="glass-card rounded-lg p-8 text-center scroll-reveal flex flex-col">
+                        <div class="flex-grow">
+                            <i class="ph ph-users-three text-5xl neon-text mb-4 inline-block"></i>
+                            <h3 class="text-xl font-bold text-white mb-2">E-Cell Connect</h3>
+                            <p class="text-slate-400 mb-4">A dedicated networking session and meetup for E-Cell members from various colleges to connect, collaborate, and share insights.</p>
+                            <p class="text-sky-400 font-semibold">Free & Exclusive <br class="hidden sm:block">for E-Cell Members</p>
+                        </div>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdVkOJpUM2RXbV9kuT8o1YDtnp05cqtiygR4bz2sfocJpt67w/viewform?usp=dialog" target="_blank" class="btn-exclusive font-bold py-2 px-4 rounded-lg w-full mt-4 text-sm">Secure Your Spot</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sponsorship Section -->
+        <section id="sponsors" class="py-24 bg-slate-900/50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-4 scroll-reveal">Partner With Us</h2>
+                 <p class="text-slate-400 max-w-3xl mx-auto mb-12 scroll-reveal">Increase your brand's visibility and reach a targeted audience of over 500 students, startups, and faculty members.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Golden Sponsor -->
+                    <div class="glass-card rounded-lg p-8 flex flex-col scroll-reveal">
+                        <h3 class="text-2xl font-bold text-white mb-1">Golden Sponsor</h3>
+                        <p class="text-4xl font-extrabold neon-text mb-4">₹20,000</p>
+                        <ul class="text-slate-400 space-y-3 text-left mb-6 flex-grow">
+                           <li class="flex items-center"><i class="ph ph-star text-sky-400 mr-2"></i> Brand visibility on social media.</li>
+                           <li class="flex items-center"><i class="ph ph-star text-sky-400 mr-2"></i> Recognition during event ceremonies.</li>
+                           <li class="flex items-center"><i class="ph ph-star text-sky-400 mr-2"></i> 2 VIP passes.</li>
+                        </ul>
+                        <a href="https://wa.me/918789548725" target="_blank" class="btn-primary font-bold py-3 px-6 rounded-lg w-full mt-auto">Sponsor Now</a>
+                    </div>
+                    <!-- Title Sponsor -->
+                    <div class="glass-card rounded-lg p-8 flex flex-col sponsor-card-highlight scale-105 scroll-reveal">
+                        <p class="neon-text font-semibold mb-2 text-sm">EXCLUSIVE</p>
+                        <h3 class="text-3xl font-bold text-white mb-1">Title Sponsor</h3>
+                        <p class="text-5xl font-extrabold neon-text mb-4">₹30,000</p>
+                        <ul class="text-slate-300 space-y-3 text-left mb-6 flex-grow">
+                           <li class="flex items-center"><i class="ph ph-crown text-sky-400 mr-2"></i> Lead Sponsor across all promotions.</li>
+                           <li class="flex items-center"><i class="ph ph-crown text-sky-400 mr-2"></i> Logo on stage, banners & social media.</li>
+                           <li class="flex items-center"><i class="ph ph-crown text-sky-400 mr-2"></i> Address audience at inauguration.</li>
+                           <li class="flex items-center"><i class="ph ph-crown text-sky-400 mr-2"></i> Dedicated space for brand stall.</li>
+                           <li class="flex items-center"><i class="ph ph-crown text-sky-400 mr-2"></i> 5 VIP passes.</li>
+                        </ul>
+                         <a href="https://wa.me/918789548725" target="_blank" class="btn-primary font-bold py-3 px-6 rounded-lg w-full mt-auto">Sponsor Now</a>
+                    </div>
+                    <!-- Platinum Sponsor -->
+                    <div class="glass-card rounded-lg p-8 flex flex-col scroll-reveal">
+                        <h3 class="text-2xl font-bold text-white mb-1">Platinum Sponsor</h3>
+                        <p class="text-4xl font-extrabold neon-text mb-4">₹25,000</p>
+                        <ul class="text-slate-400 space-y-3 text-left mb-6 flex-grow">
+                           <li class="flex items-center"><i class="ph ph-medal text-sky-400 mr-2"></i> Prominent logo display.</li>
+                           <li class="flex items-center"><i class="ph ph-medal text-sky-400 mr-2"></i> Mention in press releases.</li>
+                           <li class="flex items-center"><i class="ph ph-medal text-sky-400 mr-2"></i> Space for brochure/product display.</li>
+                           <li class="flex items-center"><i class="ph ph-medal text-sky-400 mr-2"></i> 3 VIP passes.</li>
+                        </ul>
+                        <a href="https://wa.me/918789548725" target="_blank" class="btn-primary font-bold py-3 px-6 rounded-lg w-full mt-auto">Sponsor Now</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="py-24">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-4 scroll-reveal">Frequently Asked Questions</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mb-12 scroll-reveal">Have a question? We've got answers. If you need more help, feel free to contact us.</p>
+                <div class="max-w-3xl mx-auto space-y-4 text-left">
+                    <!-- FAQ Item 1 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">Who can participate in E-Fest?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">E-Fest is open to students from all colleges, universities, and streams. Aspiring entrepreneurs and tech enthusiasts who are not currently students are also welcome to attend. A valid ID is required for entry.</p>
+                        </div>
+                    </div>
+                    <!-- FAQ Item 2 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">Do you provide accommodation?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">Yes, accommodation facilities are available for outstation participants. For more details and to book your stay, please contact Sarthak or Srujal using the details in the Contact section.</p>
+                        </div>
+                    </div>
+                     <!-- FAQ Item 3 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">What is the refund policy?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">Registration fees are non-refundable. However, in the unlikely event that the festival is cancelled, a full refund will be processed for all participants.</p>
+                        </div>
+                    </div>
+                    <!-- FAQ Item 4 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">Can I participate in multiple events?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">Absolutely! You can participate in as many events as you like, as long as their timings do not clash. Please check the final schedule carefully and plan accordingly.</p>
+                        </div>
+                    </div>
+                    <!-- FAQ Item 5 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">Will I receive a certificate?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">Yes, all registered participants who attend the workshop or compete in events will receive a digital Certificate of Participation. Winners and runners-up will receive a Certificate of Excellence.</p>
+                        </div>
+                    </div>
+                     <!-- FAQ Item 6 -->
+                    <div class="faq-item glass-card rounded-lg overflow-hidden scroll-reveal">
+                        <button class="faq-question w-full text-left p-6 flex justify-between items-center cursor-pointer">
+                            <span class="font-bold text-white text-lg">What should I bring with me?</span>
+                            <i class="ph ph-caret-down text-xl transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="text-slate-300 px-6 pb-6">We recommend bringing your college ID card (if applicable), a digital or printed copy of your ticket, and a notebook. For the Hackathon, participants must bring their own laptops and necessary peripherals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         <!-- Contact Section -->
+        <section id="contact" class="py-24 bg-slate-900/50">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title text-4xl font-bold mb-4 scroll-reveal">Get In Touch</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto mb-12 scroll-reveal">For sponsorship inquiries or any other information, please contact our team.</p>
+                
+                <!-- Accommodation Info -->
+                <div class="max-w-3xl mx-auto -mt-6 mb-12 glass-card border-sky-500/20 p-3 rounded-lg scroll-reveal">
+                    <p class="text-slate-300">
+                        <i class="ph ph-bed text-sky-400"></i> Accommodation facilities are provided for outstation participants. Please contact Sarthak or Srujal for details.
+                    </p>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-16 scroll-reveal">
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-white">Sarthak</p>
+                        <a href="tel:+918080986728" class="text-lg text-sky-400 hover:text-sky-300 transition font-medium">+91 80809 86728</a>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xl font-bold text-white">Srujal</p>
+                        <a href="tel:+918007217481" class="text-lg text-sky-400 hover:text-sky-300 transition font-medium">+91 80072 17481</a>
+                    </div>
+                </div>
+
+                <!-- Google Map Button -->
+                <div class="mt-12 text-center scroll-reveal">
+                    <a href="https://www.google.com/maps/search/?api=1&query=JSPM+Narhe+Technical+Campus" target="_blank" class="btn-primary font-bold py-3 px-8 rounded-lg inline-flex items-center gap-2">
+                        <i class="ph ph-map-trifold"></i>
+                        View Venue on Google Maps
+                    </a>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for T&C -->
+    <div id="tnc-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-card rounded-lg p-8 max-w-lg w-full relative">
+            <button id="close-modal-btn" class="absolute top-2 right-4 text-slate-400 hover:text-white">&times;</button>
+            <h3 class="text-xl font-bold text-sky-400 mb-4">Offer Terms & Conditions</h3>
+            <div class="text-slate-300 space-y-4 text-left text-sm sm:text-base">
+                <div>
+                    <p class="font-semibold text-white">For Team Events (Hackathon, Gaming, IPL Auction & Quiz):</p>
+                    <p>The discount on a team's entry fee is based on how many members have also registered for the Illuminate Workshop:</p>
+                    <ul class="list-disc list-inside space-y-1 pl-2 mt-2">
+                        <li><span class="font-bold">1 Workshop Member</span> in team = <span class="text-sky-400 font-semibold">25% off</span> team fee.</li>
+                        <li><span class="font-bold">2 Workshop Members</span> in team = <span class="text-sky-400 font-semibold">50% off</span> team fee.</li>
+                        <li><span class="font-bold">3 Workshop Members</span> in team = <span class="text-sky-400 font-semibold">75% off</span> team fee.</li>
+                        <li><span class="font-bold">4 Workshop Members</span> in team = <span class="text-sky-400 font-semibold">100% off (FREE Entry)</span>.</li>
+                    </ul>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-700">
+                    <p class="font-bold text-white"><i class="ph-fill ph-warning-circle text-sky-400"></i> Important Notes:</p>
+                    <ul class="list-disc list-inside space-y-1 pl-2 mt-2 text-slate-400">
+                        <li><span class="font-bold text-white">Deadline:</span> To be eligible for this offer, you must register for both the Illuminate Workshop and your chosen Day 1 event <span class="font-semibold">before 8th October 2025</span>.</li>
+                        <li>The discount/free entry offer can be availed for <span class="font-semibold">one event</span> during the Day 1 competitions.</li>
+                        <li>To claim your offer, you must present proof of workshop registration at the Day 1 event registration desk.</li>
+                        <li>For more information or clarification, please contact <span class="font-semibold text-white">Srujal Warade: +91 80072 17481</span>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800">
+        <div class="container mx-auto px-6 py-8 text-center text-slate-500">
+            <p>&copy; 2025 E-Fest | Success Squad, JSPM NTC. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mobile Menu Toggle ---
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+            
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            // Close menu when a link is clicked
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Countdown Timer ---
+            const countdown = () => {
+                const countDate = new Date('October 10, 2025 09:00:00').getTime();
+                const now = new Date().getTime();
+                const gap = countDate - now;
+
+                if (gap < 0) {
+                    document.getElementById('countdown').innerHTML = '<p class="col-span-full text-2xl font-bold neon-text">The event has started!</p>';
+                    if(countdownInterval) clearInterval(countdownInterval);
+                    return;
+                }
+
+                const second = 1000, minute = second * 60, hour = minute * 60, day = hour * 24;
+                const textDay = Math.floor(gap / day);
+                const textHour = Math.floor((gap % day) / hour);
+                const textMinute = Math.floor((gap % hour) / minute);
+                const textSecond = Math.floor((gap % minute) / second);
+
+                document.getElementById('days').innerText = String(textDay).padStart(2, '0');
+                document.getElementById('hours').innerText = String(textHour).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(textMinute).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(textSecond).padStart(2, '0');
+            };
+            const countdownInterval = setInterval(countdown, 1000);
+
+            // --- Header style on scroll ---
+            const header = document.getElementById('main-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            // --- Scroll Reveal Animation using Intersection Observer ---
+            const scrollElements = document.querySelectorAll('.scroll-reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Animate only once
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+            scrollElements.forEach(el => observer.observe(el));
+
+
+            // --- T&C Modal Logic ---
+            const tncModal = document.getElementById('tnc-modal');
+            const tncLink = document.getElementById('tnc-link');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            const openModal = () => tncModal.classList.remove('hidden');
+            const closeModal = () => tncModal.classList.add('hidden');
+
+            tncLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal();
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+
+            tncModal.addEventListener('click', (e) => {
+                if (e.target === tncModal) { // Clicked on the backdrop
+                    closeModal();
+                }
+            });
+
+            // --- FAQ Accordion ---
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                const answer = item.querySelector('.faq-answer');
+                const icon = question.querySelector('i');
+
+                question.addEventListener('click', () => {
+                    const isOpen = answer.style.maxHeight;
+
+                    if (isOpen) {
+                        answer.style.maxHeight = null;
+                        icon.classList.remove('rotate-180');
+                    } else {
+                        answer.style.maxHeight = answer.scrollHeight + "px";
+                        icon.classList.add('rotate-180');
+                    }
+                });
+            });
+
+
+            // --- Three.js 3D Background ---
+            let scene, camera, renderer, stars, starGeo, mouse = {x: 0, y: 0};
+
+            function init() {
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+                camera.position.z = 5;
+
+                const canvas = document.getElementById('bg-canvas');
+                renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+                renderer.setClearColor(0x000000, 0);
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                starGeo = new THREE.BufferGeometry();
+                const vertices = [];
+                for (let i = 0; i < 8000; i++) {
+                    const x = (Math.random() - 0.5) * 2000;
+                    const y = (Math.random() - 0.5) * 2000;
+                    const z = (Math.random() - 0.5) * 2000;
+                    vertices.push(x, y, z);
+                }
+                starGeo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+
+                let sprite = new THREE.TextureLoader().load( 'https://placehold.co/16x16/ffffff/ffffff.png?text=.' );
+                let starMaterial = new THREE.PointsMaterial({
+                    color: 0xaaaaaa,
+                    size: 0.7,
+                    map: sprite,
+                    transparent: true,
+                });
+
+                stars = new THREE.Points(starGeo, starMaterial);
+                scene.add(stars);
+
+                window.addEventListener("resize", onWindowResize, false);
+                document.addEventListener('mousemove', onMouseMove, false);
+                
+                animate();
+            }
+
+            function onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            function onMouseMove(event) {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            }
+
+            function animate() {
+                camera.position.x += (mouse.x * 2 - camera.position.x) * 0.02;
+                camera.position.y += (mouse.y * 2 - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+                
+                stars.rotation.y += 0.0001;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
+
