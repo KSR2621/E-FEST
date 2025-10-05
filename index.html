@@ -109,7 +109,9 @@
         /* --- Scrolled Header Style --- */
         header.scrolled {
             background-color: rgba(13, 17, 23, 0.85); /* More opaque */
-            border-bottom-color: rgba(56, 189, 248, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
         }
         /* --- Modal Styles --- */
         #tnc-modal {
@@ -137,7 +139,7 @@
             <a href="#" class="text-2xl font-bold text-white flex-shrink-0 z-10">
                 <span class="hidden md:inline"><span class="neon-text">E</span>-FEST <span class="text-sm font-medium text-slate-400">2025</span></span>
                  <!-- LOGO for Mobile -->
-                <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto md:hidden">
+                <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto md:hidden" onerror="this.onerror=null;this.src='https://placehold.co/100x56/0d1117/c9d1d9?text=Logo';">
             </a>
 
             <!-- Center: Mobile Title (Absolutely Centered) -->
@@ -161,7 +163,7 @@
             <!-- Right Side: Logo (Desktop) -->
             <div class="hidden md:flex items-center flex-shrink-0">
                 <a href="#">
-                    <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto">
+                    <img src="logo.png" alt="E-Fest 2025 Logo" class="h-14 w-auto" onerror="this.onerror=null;this.src='https://placehold.co/100x56/0d1117/c9d1d9?text=Logo';">
                 </a>
             </div>
 
@@ -173,7 +175,7 @@
             </div>
         </nav>
         <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-slate-900/80 border-t border-slate-800">
+        <div id="mobile-menu" class="hidden md:hidden absolute w-full top-[5.5rem] bg-slate-900/90 backdrop-blur-sm border-t border-slate-800">
             <a href="#home" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Home</a>
             <a href="#about" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">About</a>
             <a href="#events" class="mobile-link block py-3 px-6 text-sm text-slate-300 hover:bg-slate-800 hover:text-sky-400">Events</a>
@@ -549,6 +551,17 @@
     <!-- Footer -->
     <footer class="bg-slate-900 border-t border-slate-800">
         <div class="container mx-auto px-6 py-8 text-center text-slate-500">
+            <div class="flex justify-center items-center space-x-6 mb-6">
+                <a href="https://www.instagram.com/success_squad_8?igsh=MW1pcDdqcjVtY2FlNA==" target="_blank" aria-label="Instagram" class="hover:text-sky-400 transition-colors">
+                    <i class="ph ph-instagram-logo text-2xl"></i>
+                </a>
+                <a href="https://whatsapp.com/channel/0029VbC6JVQ90x2qZ5t2Mr0K" target="_blank" aria-label="WhatsApp Channel" class="hover:text-sky-400 transition-colors">
+                    <i class="ph ph-whatsapp-logo text-2xl"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/success-squad-003001378?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" aria-label="LinkedIn" class="hover:text-sky-400 transition-colors">
+                    <i class="ph ph-linkedin-logo text-2xl"></i>
+                </a>
+            </div>
             <p>&copy; 2025 E-Fest | Success Squad, JSPM NTC. All rights reserved.</p>
         </div>
     </footer>
@@ -560,14 +573,25 @@
             const menuBtn = document.getElementById('menu-btn');
             const mobileMenu = document.getElementById('mobile-menu');
             const mobileLinks = document.querySelectorAll('.mobile-link');
+            const menuIcon = menuBtn.querySelector('i');
             
             menuBtn.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                // Toggle icon
+                if (isHidden) {
+                    menuIcon.classList.remove('ph-x');
+                    menuIcon.classList.add('ph-list');
+                } else {
+                    menuIcon.classList.remove('ph-list');
+                    menuIcon.classList.add('ph-x');
+                }
             });
             // Close menu when a link is clicked
             mobileLinks.forEach(link => {
                 link.addEventListener('click', () => {
                     mobileMenu.classList.add('hidden');
+                    menuIcon.classList.remove('ph-x');
+                    menuIcon.classList.add('ph-list');
                 });
             });
 
@@ -730,4 +754,5 @@
     </script>
 </body>
 </html>
+
 
